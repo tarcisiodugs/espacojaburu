@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Keep the requested single scrolling website at `/`, with same-page section anchors, so navigation matches the landing-page experience.
+- Centralize outbound WhatsApp and Maps URLs in `src/lib/contact.ts` so every contact uses the same destination and message.
+- Store downloaded photography as CDN asset pointers and label unverified venue imagery as illustrative so visitors are not misled.
+- Use global semantic tokens and shared Button variants for visual styling so the site stays consistent.
