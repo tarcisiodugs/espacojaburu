@@ -32,5 +32,5 @@ use the editor.
 ## Project rules
 - Keep the requested single scrolling website at `/`, with same-page section anchors, so navigation matches the landing-page experience.
 - Centralize outbound WhatsApp and Maps URLs in `src/lib/contact.ts` so every contact uses the same destination and message.
-- Store downloaded photography as CDN asset pointers and label unverified venue imagery as illustrative so visitors are not misled.
+- Venue photos come from the owner's Google Maps listing, stored as CDN asset pointers with a visible Google Maps credit; label any non-venue imagery as illustrative.
 - Use global semantic tokens and shared Button variants for visual styling so the site stays consistent.
