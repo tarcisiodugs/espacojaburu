@@ -5,13 +5,13 @@ import { ArrowRight, ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Check, 
 import { Button } from '@/components/ui/button';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { WHATSAPP_URL, MAPS_URL } from '@/lib/contact';
-import pool from '@/assets/jaburu-piscina.webp.asset.json';
-import gourmet from '@/assets/jaburu-area-gourmet.webp.asset.json';
-import grill from '@/assets/jaburu-churrasqueira.webp.asset.json';
-import mosaic from '@/assets/jaburu-mosaico.webp.asset.json';
-import bedroom from '@/assets/jaburu-quarto.webp.asset.json';
-import sound from '@/assets/jaburu-som.webp.asset.json';
-import court from '@/assets/jaburu-quadra-coberta.webp.asset.json';
+import pool from '@/assets/jaburu-piscina.webp';
+import gourmet from '@/assets/jaburu-area-gourmet.webp';
+import grill from '@/assets/jaburu-churrasqueira.webp';
+import mosaic from '@/assets/jaburu-mosaico.webp';
+import bedroom from '@/assets/jaburu-quarto.webp';
+import sound from '@/assets/jaburu-som.webp';
+import court from '@/assets/jaburu-quadra-coberta.webp';
 
 const PHOTO_CREDIT = 'Fotos publicadas pelo Espaço Jaburu no Google Maps';
 
@@ -29,19 +29,19 @@ export const Route = createFileRoute('/')({
 
 const navigation = [ ['O espaço', 'espaco'], ['Galeria', 'galeria'], ['Seus momentos', 'momentos'], ['Localização', 'localizacao'] ] as const;
 const photos = [
-  { url: pool.url, alt: 'Piscina do Espaço Jaburu', label: 'Piscina' },
-  { url: gourmet.url, alt: 'Área gourmet com bancada e churrasqueira', label: 'Área gourmet' },
-  { url: mosaic.url, alt: 'Vista da piscina, sinuca e área de convivência', label: 'Piscina e convivência' },
-  { url: grill.url, alt: 'Bancada com banquetas e churrasqueira', label: 'Churrasqueira' },
-  { url: court.url, alt: 'Área coberta ampla', label: 'Área coberta' },
-  { url: sound.url, alt: 'Equipamento de som', label: 'Som' },
-  { url: bedroom.url, alt: 'Quarto com camas', label: 'Quarto' },
+  { url: pool, alt: 'Piscina do Espaço Jaburu', label: 'Piscina' },
+  { url: gourmet, alt: 'Área gourmet com bancada e churrasqueira', label: 'Área gourmet' },
+  { url: mosaic, alt: 'Vista da piscina, sinuca e área de convivência', label: 'Piscina e convivência' },
+  { url: grill, alt: 'Bancada com banquetas e churrasqueira', label: 'Churrasqueira' },
+  { url: court, alt: 'Área coberta ampla', label: 'Área coberta' },
+  { url: sound, alt: 'Equipamento de som', label: 'Som' },
+  { url: bedroom, alt: 'Quarto com camas', label: 'Quarto' },
 ];
 const moments = [
-  { title: 'Festas e aniversários', description: 'Mais um ano, muitas histórias e um dia para ficar na memória.', image: gourmet.url },
-  { title: 'Confraternizações', description: 'Celebre as conquistas e compartilhe bons momentos com sua turma.', image: grill.url },
-  { title: 'Amigos e família', description: 'Reúna quem você ama. O melhor do dia é estar junto.', image: mosaic.url },
-  { title: 'Lazer e diversão', description: 'Deixe a rotina de lado e aproveite um dia com clima de férias.', image: pool.url },
+  { title: 'Festas e aniversários', description: 'Mais um ano, muitas histórias e um dia para ficar na memória.', image: gourmet },
+  { title: 'Confraternizações', description: 'Celebre as conquistas e compartilhe bons momentos com sua turma.', image: grill },
+  { title: 'Amigos e família', description: 'Reúna quem você ama. O melhor do dia é estar junto.', image: mosaic },
+  { title: 'Lazer e diversão', description: 'Deixe a rotina de lado e aproveite um dia com clima de férias.', image: pool },
 ];
 
 function Brand() {
@@ -76,12 +76,12 @@ function Index() {
     <header className="site-header"><div className="container header-inner"><Brand/><nav aria-label="Navegação principal" className="desktop-nav">{navigation.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav><div className="header-cta"><ContactButton>Vamos planejar seu dia?</ContactButton></div><Button variant="ghost" size="icon" className="mobile-toggle" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</Button>{menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Navegação móvel">{navigation.map(([label,id]) => <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{label}</a>)}<ContactButton>Consultar disponibilidade</ContactButton></nav>}</div></header>
     <main>
       <section id="inicio" className="hero">
-        <img src={pool.url} className="hero-photo" alt="Piscina do Espaço Jaburu" fetchPriority="high"/>
+        <img src={pool} className="hero-photo" alt="Piscina do Espaço Jaburu" fetchPriority="high"/>
         <div className="container hero-content"><div className="eyebrow"><Sun size={16}/> Um convite para viver bons momentos</div><h1>Seu próximo momento<br className="hidden md:block"/> inesquecível<br className="hidden md:block"/> começa aqui!</h1><p className="hero-description">Um espaço pensado para reunir pessoas especiais, aproveitar o sol e transformar qualquer ocasião em um dia incrível.</p><div className="hero-actions"><Button asChild variant="secondary" className="action-button"><a href="#espaco">Conheça nosso espaço<ArrowRight/></a></Button><ContactButton variant="heroOutline">Consultar disponibilidade</ContactButton></div></div>
         <div className="container hero-meta"><span className="hero-location"><MapPin size={14}/> Zona Sul de São Paulo</span><a href="#espaco" className="hero-scroll">O seu dia especial está logo abaixo<ArrowDown size={16}/></a><span className="photo-note">Foto real do espaço</span></div>
       </section>
       <div className="sun-strip"><div className="container strip-inner"><span className="strip-item"><Waves/>Um mergulho fora da rotina</span><span className="strip-divider"/><span className="strip-item"><Users/>Pessoas especiais, juntas</span><span className="strip-divider"/><span className="strip-item"><Sun/>Um dia com clima de férias</span></div></div>
-      <section className="section" id="espaco"><div className="container about-grid"><div className="about-images reveal"><img className="about-main" src={pool.url} alt="Piscina do Espaço Jaburu" loading="lazy"/><img className="about-small" src={gourmet.url} alt="Área gourmet do Espaço Jaburu" loading="lazy"/><span className="image-caption">{PHOTO_CREDIT}.</span></div><div className="reveal"><div className="eyebrow section-label">Conheça o Espaço Jaburu</div><h2>O cenário muda.<br/><span>Os bons momentos ficam.</span></h2><p className="body-copy">Tem dias que pedem uma pausa. Um mergulho, uma boa conversa e a companhia de quem faz a vida mais leve.</p><p className="body-copy">No Espaço Jaburu, na Zona Sul de São Paulo, sua próxima festa ou encontro ganha um lugar para acontecer. Venha celebrar, descansar e criar novas lembranças.</p><div className="about-list"><div><Check/>Piscina e momentos de lazer</div><div><Check/>Festas e confraternizações</div><div><Check/>Encontros com amigos e familiares</div></div><a className="text-link" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Vamos conversar sobre seu próximo encontro?<ArrowRight size={17}/></a></div></div></section>
+      <section className="section" id="espaco"><div className="container about-grid"><div className="about-images reveal"><img className="about-main" src={pool} alt="Piscina do Espaço Jaburu" loading="lazy"/><img className="about-small" src={gourmet} alt="Área gourmet do Espaço Jaburu" loading="lazy"/><span className="image-caption">{PHOTO_CREDIT}.</span></div><div className="reveal"><div className="eyebrow section-label">Conheça o Espaço Jaburu</div><h2>O cenário muda.<br/><span>Os bons momentos ficam.</span></h2><p className="body-copy">Tem dias que pedem uma pausa. Um mergulho, uma boa conversa e a companhia de quem faz a vida mais leve.</p><p className="body-copy">No Espaço Jaburu, na Zona Sul de São Paulo, sua próxima festa ou encontro ganha um lugar para acontecer. Venha celebrar, descansar e criar novas lembranças.</p><div className="about-list"><div><Check/>Piscina e momentos de lazer</div><div><Check/>Festas e confraternizações</div><div><Check/>Encontros com amigos e familiares</div></div><a className="text-link" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Vamos conversar sobre seu próximo encontro?<ArrowRight size={17}/></a></div></div></section>
       <section id="galeria" className="section gallery-section"><div className="container"><div className="section-top reveal"><div><div className="eyebrow section-label">Um gostinho do seu próximo dia</div><h2>Imagine os <span>bons momentos.</span></h2></div><span className="body-copy">Sol, encontros e motivos para sorrir.</span></div><div className="gallery-grid reveal">{photos.map((photo,index) => <Button variant="ghost" key={photo.url} className="gallery-tile" aria-label={`Ampliar foto ${index+1}: ${photo.label}`} onClick={() => setPhotoIndex(index)}><img src={photo.url} alt={photo.alt} loading="lazy"/><span className="expand"><MoveUpRight size={15}/></span></Button>)}</div><p className="gallery-note">{PHOTO_CREDIT}. <a href={MAPS_URL} className="text-primary" target="_blank" rel="noopener noreferrer">Ver todas no Google Maps</a>.</p></div></section>
       <section id="momentos" className="section moments-section"><div className="container"><div className="center-heading reveal"><div className="eyebrow section-label">Para cada motivo de celebrar</div><h2>Seu momento.<br/><span>Do seu jeito.</span></h2><p className="body-copy">Não precisa de uma grande ocasião. Às vezes, estar junto já é motivo suficiente.</p></div><div className="moments-grid">{moments.map(moment => <article key={moment.title} className="moment reveal"><div className="moment-image"><img src={moment.image} alt={`${moment.title} no Espaço Jaburu`} loading="lazy"/></div><h3>{moment.title}</h3><p>{moment.description}</p></article>)}</div><p className="gallery-note">{PHOTO_CREDIT}.</p></div></section>
       <section className="section"><div className="container"><div className="center-heading reveal"><div className="eyebrow section-label">O que faz o dia valer a pena</div><h2>Simplesmente <span>estar bem.</span></h2></div><div className="benefits"><div className="benefit reveal"><Waves/><h3>Piscina e lazer</h3><p>Um convite para sair da rotina e aproveitar o dia com a sua turma.</p></div><div className="benefit reveal"><PartyPopper/><h3>Um lugar para celebrar</h3><p>Seu aniversário, festa ou confraternização merece momentos especiais.</p></div><div className="benefit reveal"><Heart/><h3>Na melhor companhia</h3><p>Um espaço para reunir amigos, familiares e quem você quer por perto.</p></div></div></div></section>
