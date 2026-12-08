@@ -13,28 +13,35 @@ const availabilityInputSchema = z.object({
 export const getBookingAvailability = createServerFn({ method: 'GET' })
   .inputValidator(availabilityInputSchema)
   .handler(async ({ data }) => {
-    const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
-    const supabasePublic = createClient<Database>(process.env['SUPABASE_URL']!, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: {
-        fetch: (input, init) => {
-          const headers = new Headers(init?.headers);
-          if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) {
-            headers.delete('Authorization');
-          }
-          headers.set('apikey', key);
-          return fetch(input, { ...init, headers });
+    const supabaseUrl = process.env['SUPABASE_URL'] || import.meta.env['VITE_SUPABASE_URL'];
+    const key = process.env['SUPABASE_PUBLISHABLE_KEY'] || import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'];
+    if (!supabaseUrl || !key) return { dates: [], unavailable: true };
+
+    try {
+      const supabasePublic = createClient<Database>(supabaseUrl, key, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: {
+          fetch: (input, init) => {
+            const headers = new Headers(init?.headers);
+            if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) {
+              headers.delete('Authorization');
+            }
+            headers.set('apikey', key);
+            return fetch(input, { ...init, headers });
+          },
         },
-      },
-    });
+      });
 
-    const { data: dates, error } = await supabasePublic.rpc('booking_availability', {
-      _start_date: data.from,
-      _end_date: data.to,
-    });
+      const { data: dates, error } = await supabasePublic.rpc('booking_availability', {
+        _start_date: data.from,
+        _end_date: data.to,
+      });
 
-    if (error) return { dates: [], unavailable: true };
-    return { dates: dates ?? [], unavailable: false };
+      if (error) return { dates: [], unavailable: true };
+      return { dates: dates ?? [], unavailable: false };
+    } catch {
+      return { dates: [], unavailable: true };
+    }
   });
 
 export const submitBookingRequest = createServerFn({ method: 'POST' })
@@ -44,8 +51,11 @@ export const submitBookingRequest = createServerFn({ method: 'POST' })
       return { ok: false as const, reason: 'invalid-date' as const };
     }
 
-    const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
-    const supabasePublic = createClient<Database>(process.env['SUPABASE_URL']!, key, {
+    const supabaseUrl = process.env['SUPABASE_URL'] || import.meta.env['VITE_SUPABASE_URL'];
+    const key = process.env['SUPABASE_PUBLISHABLE_KEY'] || import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'];
+    if (!supabaseUrl || !key) return { ok: false as const, reason: 'request-failed' as const };
+
+    const supabasePublic = createClient<Database>(supabaseUrl, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
         fetch: (input, init) => {

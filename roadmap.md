@@ -6,3 +6,6 @@
 - [x] Adicionar calendário anual de reservas por dia inteiro, válido de 08/12/2026 por 12 meses.
 - [x] Salvar pedidos no Lovable Cloud e bloquear datas com pedido ativo, sem expor dados dos clientes.
 - [x] Testar limites de datas, envio e disponibilidade no computador e no celular.
+- [x] Diagnosticar e corrigir a abertura do site na Vercel, preservando fotos e agendamento.
+- [x] Validar a função no formato da Vercel sem variáveis de servidor: página, fotos e agendamento presentes.
+- [ ] Conferir o endereço público após a Vercel concluir a nova implantação.
