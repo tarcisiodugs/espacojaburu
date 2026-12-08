@@ -34,3 +34,4 @@ use the editor.
 - Centralize outbound WhatsApp and Maps URLs in `src/lib/contact.ts` so every contact uses the same destination and message.
 - Venue photos come from the owner's Google Maps listing, bundled as files in src/assets (not CDN pointers, which break on Vercel hosting) with a visible Google Maps credit; label any non-venue imagery as illustrative.
 - Use global semantic tokens and shared Button variants for visual styling so the site stays consistent.
+- Booking requests use public server functions with publishable-key clients; visitors get insert-only table access and availability through the safe RPC so customer data stays private.

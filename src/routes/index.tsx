@@ -1,10 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowRight, ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Check, Heart, MapPin, Menu, MoveUpRight, PartyPopper, Sun, Users, Waves, X } from 'lucide-react';
+import { ArrowRight, ArrowDown, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Check, Heart, MapPin, Menu, MoveUpRight, PartyPopper, Sun, Users, Waves, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { BookingCalendar } from '@/components/booking-calendar';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { WHATSAPP_URL, MAPS_URL } from '@/lib/contact';
+import { getBookingWindow } from '@/lib/booking';
+import { bookingAvailabilityQueryOptions } from '@/lib/booking-query';
 import pool from '@/assets/jaburu-piscina.webp';
 import gourmet from '@/assets/jaburu-area-gourmet.webp';
 import grill from '@/assets/jaburu-churrasqueira.webp';
@@ -16,6 +19,11 @@ import court from '@/assets/jaburu-quadra-coberta.webp';
 const PHOTO_CREDIT = 'Fotos publicadas pelo Espaço Jaburu no Google Maps';
 
 export const Route = createFileRoute('/')({
+  loader: async ({ context }) => {
+    const bookingWindow = getBookingWindow();
+    await context.queryClient.ensureQueryData(bookingAvailabilityQueryOptions(bookingWindow));
+    return { bookingWindow };
+  },
   head: () => ({ meta: [
     { title: 'Espaço Jaburu | Seu próximo momento inesquecível' },
     { name: 'description', content: 'Festas, confraternizações e dias de lazer no Espaço Jaburu, em Parelheiros, Zona Sul de São Paulo. Consulte disponibilidade pelo WhatsApp.' },
@@ -27,7 +35,7 @@ export const Route = createFileRoute('/')({
   component: Index,
 });
 
-const navigation = [ ['O espaço', 'espaco'], ['Galeria', 'galeria'], ['Seus momentos', 'momentos'], ['Localização', 'localizacao'] ] as const;
+const navigation = [ ['O espaço', 'espaco'], ['Galeria', 'galeria'], ['Seus momentos', 'momentos'], ['Agendar', 'agendamento'], ['Localização', 'localizacao'] ] as const;
 const photos = [
   { url: pool, alt: 'Piscina do Espaço Jaburu', label: 'Piscina' },
   { url: gourmet, alt: 'Área gourmet com bancada e churrasqueira', label: 'Área gourmet' },
@@ -51,6 +59,7 @@ function ContactButton({ children, variant = 'default' }: { children: React.Reac
   return <Button asChild variant={variant} className="action-button"><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/>{children}<ArrowUpRight/></a></Button>;
 }
 function Index() {
+  const { bookingWindow } = Route.useLoaderData();
   const [menuOpen, setMenuOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
   const activePhoto = photoIndex === null ? undefined : photos[photoIndex];
@@ -73,11 +82,11 @@ function Index() {
   }, [photoIndex]);
 
   return <>
-    <header className="site-header"><div className="container header-inner"><Brand/><nav aria-label="Navegação principal" className="desktop-nav">{navigation.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav><div className="header-cta"><ContactButton>Vamos planejar seu dia?</ContactButton></div><Button variant="ghost" size="icon" className="mobile-toggle" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</Button>{menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Navegação móvel">{navigation.map(([label,id]) => <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{label}</a>)}<ContactButton>Consultar disponibilidade</ContactButton></nav>}</div></header>
+    <header className="site-header"><div className="container header-inner"><Brand/><nav aria-label="Navegação principal" className="desktop-nav">{navigation.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav><div className="header-cta"><Button asChild className="action-button"><a href="#agendamento">Agendar uma data<CalendarDays/></a></Button></div><Button variant="ghost" size="icon" className="mobile-toggle" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</Button>{menuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Navegação móvel">{navigation.map(([label,id]) => <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{label}</a>)}<ContactButton>Consultar disponibilidade</ContactButton></nav>}</div></header>
     <main>
       <section id="inicio" className="hero">
         <img src={pool} className="hero-photo" alt="Piscina do Espaço Jaburu" fetchPriority="high"/>
-        <div className="container hero-content"><div className="eyebrow"><Sun size={16}/> Um convite para viver bons momentos</div><h1>Seu próximo momento<br className="hidden md:block"/> inesquecível<br className="hidden md:block"/> começa aqui!</h1><p className="hero-description">Um espaço pensado para reunir pessoas especiais, aproveitar o sol e transformar qualquer ocasião em um dia incrível.</p><div className="hero-actions"><Button asChild variant="secondary" className="action-button"><a href="#espaco">Conheça nosso espaço<ArrowRight/></a></Button><ContactButton variant="heroOutline">Consultar disponibilidade</ContactButton></div></div>
+        <div className="container hero-content"><div className="eyebrow"><Sun size={16}/> Um convite para viver bons momentos</div><h1>Seu próximo momento<br className="hidden md:block"/> inesquecível<br className="hidden md:block"/> começa aqui!</h1><p className="hero-description">Um espaço pensado para reunir pessoas especiais, aproveitar o sol e transformar qualquer ocasião em um dia incrível.</p><div className="hero-actions"><Button asChild variant="secondary" className="action-button"><a href="#espaco">Conheça nosso espaço<ArrowRight/></a></Button><Button asChild variant="heroOutline" className="action-button"><a href="#agendamento">Consultar disponibilidade<CalendarDays/></a></Button></div></div>
         <div className="container hero-meta"><span className="hero-location"><MapPin size={14}/> Zona Sul de São Paulo</span><a href="#espaco" className="hero-scroll">O seu dia especial está logo abaixo<ArrowDown size={16}/></a><span className="photo-note">Foto real do espaço</span></div>
       </section>
       <div className="sun-strip"><div className="container strip-inner"><span className="strip-item"><Waves/>Um mergulho fora da rotina</span><span className="strip-divider"/><span className="strip-item"><Users/>Pessoas especiais, juntas</span><span className="strip-divider"/><span className="strip-item"><Sun/>Um dia com clima de férias</span></div></div>
@@ -85,6 +94,7 @@ function Index() {
       <section id="galeria" className="section gallery-section"><div className="container"><div className="section-top reveal"><div><div className="eyebrow section-label">Um gostinho do seu próximo dia</div><h2>Imagine os <span>bons momentos.</span></h2></div><span className="body-copy">Sol, encontros e motivos para sorrir.</span></div><div className="gallery-grid reveal">{photos.map((photo,index) => <Button variant="ghost" key={photo.url} className="gallery-tile" aria-label={`Ampliar foto ${index+1}: ${photo.label}`} onClick={() => setPhotoIndex(index)}><img src={photo.url} alt={photo.alt} loading="lazy"/><span className="expand"><MoveUpRight size={15}/></span></Button>)}</div><p className="gallery-note">{PHOTO_CREDIT}. <a href={MAPS_URL} className="text-primary" target="_blank" rel="noopener noreferrer">Ver todas no Google Maps</a>.</p></div></section>
       <section id="momentos" className="section moments-section"><div className="container"><div className="center-heading reveal"><div className="eyebrow section-label">Para cada motivo de celebrar</div><h2>Seu momento.<br/><span>Do seu jeito.</span></h2><p className="body-copy">Não precisa de uma grande ocasião. Às vezes, estar junto já é motivo suficiente.</p></div><div className="moments-grid">{moments.map(moment => <article key={moment.title} className="moment reveal"><div className="moment-image"><img src={moment.image} alt={`${moment.title} no Espaço Jaburu`} loading="lazy"/></div><h3>{moment.title}</h3><p>{moment.description}</p></article>)}</div><p className="gallery-note">{PHOTO_CREDIT}.</p></div></section>
       <section className="section"><div className="container"><div className="center-heading reveal"><div className="eyebrow section-label">O que faz o dia valer a pena</div><h2>Simplesmente <span>estar bem.</span></h2></div><div className="benefits"><div className="benefit reveal"><Waves/><h3>Piscina e lazer</h3><p>Um convite para sair da rotina e aproveitar o dia com a sua turma.</p></div><div className="benefit reveal"><PartyPopper/><h3>Um lugar para celebrar</h3><p>Seu aniversário, festa ou confraternização merece momentos especiais.</p></div><div className="benefit reveal"><Heart/><h3>Na melhor companhia</h3><p>Um espaço para reunir amigos, familiares e quem você quer por perto.</p></div></div></div></section>
+      <section id="agendamento" className="section booking-section"><div className="container"><div className="center-heading reveal"><div className="eyebrow section-label">Seu próximo dia especial</div><h2>Escolha a data.<br/><span>Viva o momento.</span></h2><p className="body-copy">Consulte os próximos 12 meses e envie seu pedido de reserva para o dia inteiro.</p></div><div className="reveal"><BookingCalendar bookingWindow={bookingWindow}/></div></div></section>
       <section id="localizacao" className="section location-section"><div className="container location-grid"><div className="reveal"><div className="eyebrow section-label">Pertinho dos seus bons momentos</div><h2>Um respiro na<br/><span>Zona Sul.</span></h2><p className="body-copy">Estamos em Parelheiros, São Paulo.<br/>Seu próximo encontro tem endereço certo.</p><div className="address"><MapPin size={20}/><div><strong>Espaço Jaburu</strong><br/>Rua José Dias Junho, 8 — Parelheiros<br/>São Paulo — SP · CEP 04891-050</div></div><Button asChild variant="outline" className="action-button"><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">Como chegar<ArrowUpRight/></a></Button></div><div className="map-placeholder reveal"><MapPin/><strong>Espaço Jaburu · Parelheiros</strong><p>Zona Sul de São Paulo</p><Button asChild className="action-button"><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">Ver localização no Google Maps<ArrowUpRight/></a></Button></div></div></section>
       <section className="cta-section"><div className="reveal"><h2>Que tal transformar seu próximo encontro em um dia especial?</h2><p>Entre em contato com nossa equipe, conheça melhor o espaço e consulte a disponibilidade para sua data.</p><ContactButton variant="secondary">Falar com o Espaço Jaburu</ContactButton></div></section>
     </main>
