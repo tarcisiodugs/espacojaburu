@@ -3,8 +3,6 @@ export const WHATSAPP_MESSAGE = 'Olá! Conheci o Espaço Jaburu pelo site e gost
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 export const MAPS_URL = 'https://www.google.com/maps/place/Espa%C3%A7o+Jaburu+-+espa%C3%A7o+para+festa+zona+sul/@-23.8412986,-46.7289435,17z/';
 
-export const BOOKING_NOTIFY_NUMBER = '5511940419969';
-
 export function buildBookingNotifyUrl(details: {
   dates: string[];
   customerName: string;
@@ -22,5 +20,5 @@ export function buildBookingNotifyUrl(details: {
   ];
   if (details.guestCount) lines.push(`Pessoas: ${details.guestCount}`);
   if (details.notes) lines.push(`Observações: ${details.notes}`);
-  return `https://wa.me/${BOOKING_NOTIFY_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
