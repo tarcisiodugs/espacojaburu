@@ -47,7 +47,8 @@ export const getBookingAvailability = createServerFn({ method: 'GET' })
 export const submitBookingRequest = createServerFn({ method: 'POST' })
   .inputValidator(bookingRequestSchema)
   .handler(async ({ data }) => {
-    if (!isDateBookable(data.eventDate, getBookingWindow())) {
+    const window = getBookingWindow();
+    if (data.eventDates.some((date) => !isDateBookable(date, window))) {
       return { ok: false as const, reason: 'invalid-date' as const };
     }
 
@@ -69,20 +70,20 @@ export const submitBookingRequest = createServerFn({ method: 'POST' })
       },
     });
 
-    const { error } = await supabasePublic.from('booking_requests').insert({
-      event_date: data.eventDate,
+    const { error } = await supabasePublic.from('booking_requests').insert(data.eventDates.map((eventDate) => ({
+      event_date: eventDate,
       customer_name: data.customerName,
       phone: data.phone,
       occasion: data.occasion,
       guest_count: data.guestCount ?? null,
       notes: data.notes || null,
-      status: 'pending',
-    });
+      status: 'pending' as const,
+    })));
 
     if (error?.code === '23505') {
       return { ok: false as const, reason: 'date-unavailable' as const };
     }
     if (error) return { ok: false as const, reason: 'request-failed' as const };
 
-    return { ok: true as const, eventDate: data.eventDate };
+    return { ok: true as const, eventDates: data.eventDates };
   });

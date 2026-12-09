@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
-import { WHATSAPP_URL } from '@/lib/contact';
+import { buildBookingNotifyUrl } from '@/lib/contact';
 import {
   formatLongDate,
   isDateBookable,
@@ -32,8 +32,8 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
   const { data: availability } = useSuspenseQuery(bookingAvailabilityQueryOptions(bookingWindow));
   const months = useMemo(() => listCalendarMonths(bookingWindow), [bookingWindow]);
   const [monthKey, setMonthKey] = useState(months[0]?.key ?? '');
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [submittedDate, setSubmittedDate] = useState<string | null>(null);
+  const [selectedDates, setSelectedDates] = useState<string[]>([]);
+  const [submitted, setSubmitted] = useState<{ dates: string[]; notifyUrl: string } | null>(null);
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -43,8 +43,10 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
   if (!activeMonth) return null;
 
   const selectDate = (date: string) => {
-    setSelectedDate(date);
-    setSubmittedDate(null);
+    setSelectedDates((current) =>
+      current.includes(date) ? current.filter((d) => d !== date) : [...current, date].sort(),
+    );
+    setSubmitted(null);
     setFormError('');
   };
 
@@ -52,13 +54,13 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedDate || pending) return;
+    if (selectedDates.length === 0 || pending) return;
 
     const form = event.currentTarget;
     const values = new FormData(form);
     const rawGuestCount = String(values.get('guestCount') ?? '').trim();
     const parsed = bookingRequestSchema.safeParse({
-      eventDate: selectedDate,
+      eventDates: selectedDates,
       customerName: values.get('customerName'),
       phone: values.get('phone'),
       occasion: values.get('occasion'),
@@ -77,11 +79,11 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
       const result = await submitBookingRequest({ data: parsed.data });
       if (!result.ok) {
         if (result.reason === 'date-unavailable') {
-          setFormError('Esta data acabou de receber outro pedido. Escolha outro dia disponível.');
-          setSelectedDate(null);
+          setFormError('Uma das datas acabou de receber outro pedido. Escolha novamente os dias disponíveis.');
+          setSelectedDates([]);
           await refreshAvailability();
         } else if (result.reason === 'invalid-date') {
-          setFormError('Esta data está fora do período disponível para reservas.');
+          setFormError('Alguma data está fora do período disponível para reservas.');
         } else {
           setFormError('Não foi possível enviar agora. Tente novamente ou fale com a equipe pelo WhatsApp.');
         }
@@ -93,14 +95,14 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
         (current) => current ? {
           ...current,
           dates: [
-            ...current.dates.filter((item) => item.event_date !== result.eventDate),
-            { event_date: result.eventDate, status: 'pending' },
+            ...current.dates.filter((item) => !result.eventDates.includes(item.event_date)),
+            ...result.eventDates.map((event_date) => ({ event_date, status: 'pending' })),
           ],
           unavailable: false,
         } : current,
       );
-      setSelectedDate(null);
-      setSubmittedDate(result.eventDate);
+      setSelectedDates([]);
+      setSubmitted({ dates: result.eventDates, notifyUrl: buildBookingNotifyUrl({ ...parsed.data, dates: result.eventDates }) });
       form.reset();
       await refreshAvailability();
     } catch {
@@ -162,7 +164,7 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
             const bookable = isDateBookable(day.date, bookingWindow);
             const occupied = occupiedDates.has(day.date);
             const disabled = !bookable || occupied || availability.unavailable;
-            const selected = selectedDate === day.date;
+            const selected = selectedDates.includes(day.date);
             const status = !bookable ? 'fora do período' : occupied ? 'indisponível' : 'disponível';
             return (
               <button
@@ -199,20 +201,20 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
       </div>
 
       <div className="booking-form-panel">
-        {submittedDate ? (
+        {submitted ? (
           <div className="booking-success" role="status">
             <span className="success-icon"><CalendarCheck /></span>
             <div className="eyebrow section-label">Pedido enviado</div>
-            <h3>Sua data está em análise!</h3>
-            <p>Recebemos seu pedido para <strong>{formatLongDate(submittedDate)}</strong>.</p>
-            <p>A data já está bloqueada para outros pedidos. A equipe entrará em contato pelo WhatsApp informado para confirmar a reserva.</p>
+            <h3>{submitted.dates.length > 1 ? 'Suas datas estão em análise!' : 'Sua data está em análise!'}</h3>
+            <p>Recebemos seu pedido para <strong>{submitted.dates.map(formatLongDate).join('; ')}</strong>.</p>
+            <p>Para concluir, envie a notificação do pedido para a equipe pelo WhatsApp. A equipe confirmará a reserva pelo número informado.</p>
             <Button asChild className="action-button">
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon />Falar com a equipe<ArrowRight />
+              <a href={submitted.notifyUrl} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon />Enviar notificação pelo WhatsApp<ArrowRight />
               </a>
             </Button>
-            <button type="button" className="text-link booking-new-request" onClick={() => { setSubmittedDate(null); setSelectedDate(null); }}>
-              Consultar outra data
+            <button type="button" className="text-link booking-new-request" onClick={() => { setSubmitted(null); setSelectedDates([]); }}>
+              Consultar outras datas
             </button>
           </div>
         ) : (
@@ -221,12 +223,12 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
               <span className="booking-form-icon"><CalendarCheck /></span>
               <div>
                 <h3>Solicitar reserva</h3>
-                <p>Dia inteiro, só para você e sua turma.</p>
+                <p>Dia inteiro, só para você e sua turma. Toque em vários dias para locação em múltiplos dias.</p>
               </div>
             </div>
-            <div className={selectedDate ? 'selected-date is-filled' : 'selected-date'}>
-              <span>Data escolhida</span>
-              <strong>{selectedDate ? formatLongDate(selectedDate) : 'Selecione um dia no calendário'}</strong>
+            <div className={selectedDates.length ? 'selected-date is-filled' : 'selected-date'}>
+              <span>{selectedDates.length > 1 ? `${selectedDates.length} dias escolhidos` : 'Data escolhida'}</span>
+              <strong>{selectedDates.length ? selectedDates.map(formatLongDate).join('; ') : 'Selecione um ou mais dias no calendário'}</strong>
             </div>
             <div className="booking-fields">
               <label>
@@ -257,9 +259,9 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
               </label>
             </div>
             {formError && <p className="booking-form-error" role="alert">{formError}</p>}
-            <Button type="submit" className="action-button booking-submit" disabled={!selectedDate || pending || availability.unavailable}>
+            <Button type="submit" className="action-button booking-submit" disabled={selectedDates.length === 0 || pending || availability.unavailable}>
               {pending ? <LoaderCircle className="spin" /> : <CalendarCheck />}
-              {pending ? 'Enviando pedido...' : selectedDate ? 'Solicitar esta data' : 'Escolha uma data no calendário'}
+              {pending ? 'Enviando pedido...' : selectedDates.length > 1 ? `Solicitar ${selectedDates.length} dias` : selectedDates.length ? 'Solicitar esta data' : 'Escolha uma data no calendário'}
               {!pending && <ArrowRight />}
             </Button>
             <p className="booking-privacy"><LockKeyhole size={13} />Seus dados serão usados apenas para tratar desta reserva.</p>

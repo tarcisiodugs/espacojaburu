@@ -10,7 +10,11 @@ export const OCCASIONS = [
 ] as const;
 
 export const bookingRequestSchema = z.object({
-  eventDate: z.string().refine(isValidISODate, 'Escolha uma data válida.'),
+  eventDates: z
+    .array(z.string().refine(isValidISODate, 'Escolha uma data válida.'))
+    .min(1, 'Escolha pelo menos uma data.')
+    .max(31, 'Escolha no máximo 31 dias por pedido.')
+    .transform((dates) => [...new Set(dates)].sort()),
   customerName: z.string().trim().min(2, 'Informe seu nome.').max(100, 'Use no máximo 100 caracteres.'),
   phone: z
     .string()
