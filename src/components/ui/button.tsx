@@ -19,6 +19,7 @@ const buttonVariants = cva(
         heroOutline: "hero-outline",
         photo: "text-on-photo hover:bg-on-photo/10",
         whatsapp: "bg-whatsapp text-on-photo hover:bg-whatsapp/90",
+        instagram: "bg-instagram text-on-photo hover:bg-instagram/90",
       },
       size: {
         default: "h-9 px-4 py-2",

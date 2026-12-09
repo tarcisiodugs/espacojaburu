@@ -10,3 +10,4 @@
 - [x] Validar a função no formato da Vercel sem variáveis de servidor: página, fotos e agendamento presentes.
 - [ ] Conferir o endereço público após a Vercel concluir a nova implantação.
 - [x] Enviar a notificação do pedido para +55 11 94725-5094, o número de contato do espaço.
+- [x] Adicionar botão flutuante do Instagram ao lado do botão do WhatsApp.

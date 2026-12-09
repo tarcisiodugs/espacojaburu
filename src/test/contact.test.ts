@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WHATSAPP_URL, MAPS_URL } from '@/lib/contact';
+import { WHATSAPP_URL, MAPS_URL, INSTAGRAM_URL } from '@/lib/contact';
 describe('Contatos do Espaço Jaburu', () => {
   it('abre o número informado pelo estabelecimento', () => {
     const url = new URL(WHATSAPP_URL);
@@ -11,5 +11,8 @@ describe('Contatos do Espaço Jaburu', () => {
   });
   it('preserva o perfil de localização informado', () => {
     expect(MAPS_URL).toBe('https://www.google.com/maps/place/Espa%C3%A7o+Jaburu+-+espa%C3%A7o+para+festa+zona+sul/@-23.8412986,-46.7289435,17z/');
+  });
+  it('aponta o ícone do Instagram para o perfil do espaço', () => {
+    expect(INSTAGRAM_URL).toBe('https://www.instagram.com/espaco_jaburu/');
   });
 });
