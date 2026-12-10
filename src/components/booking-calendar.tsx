@@ -24,6 +24,15 @@ import {
 import { bookingAvailabilityQueryOptions } from '@/lib/booking-query';
 import { OCCASIONS, bookingRequestSchema } from '@/lib/booking-schema';
 import { submitBookingRequest } from '@/lib/booking.functions';
+import {
+  RENTAL_PLANS,
+  RENTAL_PLAN_INFO,
+  estimatePrice,
+  formatBRL,
+  weekdayOf,
+  weekendDatesFromFriday,
+  type RentalPlan,
+} from '@/lib/booking-pricing';
 
 const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
@@ -36,6 +45,7 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
   const [submitted, setSubmitted] = useState<{ dates: string[]; notifyUrl: string } | null>(null);
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState('');
+  const [plan, setPlan] = useState<RentalPlan>('24h');
 
   const occupiedDates = new Set(availability.dates.map((item) => item.event_date));
   const monthIndex = Math.max(0, months.findIndex((month) => month.key === monthKey));
@@ -43,12 +53,34 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
   if (!activeMonth) return null;
 
   const selectDate = (date: string) => {
-    setSelectedDates((current) =>
-      current.includes(date) ? current.filter((d) => d !== date) : [...current, date].sort(),
-    );
+    if (plan === 'weekend') {
+      const group = weekendDatesFromFriday(date);
+      setSelectedDates((current) =>
+        current.includes(date)
+          ? current.filter((d) => !group.includes(d))
+          : [...current, ...group].sort(),
+      );
+    } else {
+      setSelectedDates((current) =>
+        current.includes(date) ? current.filter((d) => d !== date) : [...current, date].sort(),
+      );
+    }
     setSubmitted(null);
     setFormError('');
   };
+
+  const changePlan = (next: RentalPlan) => {
+    setPlan(next);
+    setSelectedDates([]);
+    setFormError('');
+  };
+
+  const estimate = estimatePrice(plan, selectedDates);
+  const priceLabel = selectedDates.length === 0
+    ? ''
+    : estimate.toArrange > 0
+      ? `${estimate.total ? `${formatBRL(estimate.total)} + ` : ''}${estimate.toArrange} dia(s) de semana a combinar`
+      : formatBRL(estimate.total);
 
   const refreshAvailability = () => queryClient.invalidateQueries({ queryKey: ['booking-availability'] });
 
@@ -61,6 +93,7 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
     const rawGuestCount = String(values.get('guestCount') ?? '').trim();
     const parsed = bookingRequestSchema.safeParse({
       eventDates: selectedDates,
+      rentalPlan: plan,
       customerName: values.get('customerName'),
       phone: values.get('phone'),
       occasion: values.get('occasion'),
@@ -102,7 +135,7 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
         } : current,
       );
       setSelectedDates([]);
-      setSubmitted({ dates: result.eventDates, notifyUrl: buildBookingNotifyUrl({ ...parsed.data, dates: result.eventDates }) });
+      setSubmitted({ dates: result.eventDates, notifyUrl: buildBookingNotifyUrl({ ...parsed.data, dates: result.eventDates, planLabel: `${RENTAL_PLAN_INFO[plan].label} (${RENTAL_PLAN_INFO[plan].hours})`, priceLabel }) });
       form.reset();
       await refreshAvailability();
     } catch {
@@ -163,7 +196,11 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
             if (!day) return <span className="calendar-day-empty" key={`empty-${index}`} />;
             const bookable = isDateBookable(day.date, bookingWindow);
             const occupied = occupiedDates.has(day.date);
-            const disabled = !bookable || occupied || availability.unavailable;
+            const weekendBlocked = plan === 'weekend' && (
+              weekdayOf(day.date) !== 5 ||
+              weekendDatesFromFriday(day.date).some((d) => !isDateBookable(d, bookingWindow) || occupiedDates.has(d))
+            );
+            const disabled = !bookable || occupied || availability.unavailable || (weekendBlocked && !selectedDates.includes(day.date));
             const selected = selectedDates.includes(day.date);
             const status = !bookable ? 'fora do período' : occupied ? 'indisponível' : 'disponível';
             return (
@@ -223,12 +260,32 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
               <span className="booking-form-icon"><CalendarCheck /></span>
               <div>
                 <h3>Solicitar reserva</h3>
-                <p>Dia inteiro, só para você e sua turma. Toque em vários dias para locação em múltiplos dias.</p>
+                <p>Escolha o tipo de locação e toque nos dias no calendário.</p>
               </div>
             </div>
+            <fieldset className="rental-plans">
+              <legend>Tipo de locação</legend>
+              {RENTAL_PLANS.map((option) => {
+                const info = RENTAL_PLAN_INFO[option];
+                return (
+                  <label key={option} className={plan === option ? 'rental-plan is-active' : 'rental-plan'}>
+                    <input type="radio" name="rentalPlan" value={option} checked={plan === option} onChange={() => changePlan(option)} />
+                    <span className="rental-plan-name">{info.label}</span>
+                    <span className="rental-plan-hours">{info.hours}</span>
+                    <strong>{formatBRL(info.price)}</strong>
+                  </label>
+                );
+              })}
+              <p className="rental-plans-note">
+                {plan === 'weekend'
+                  ? 'Toque numa sexta-feira: sexta, sábado e domingo são reservados juntos.'
+                  : 'Valores para sexta, sábado e domingo. Dias de semana: valor a combinar.'}
+              </p>
+            </fieldset>
             <div className={selectedDates.length ? 'selected-date is-filled' : 'selected-date'}>
               <span>{selectedDates.length > 1 ? `${selectedDates.length} dias escolhidos` : 'Data escolhida'}</span>
               <strong>{selectedDates.length ? selectedDates.map(formatLongDate).join('; ') : 'Selecione um ou mais dias no calendário'}</strong>
+              {priceLabel && <em className="selected-price">Valor estimado: {priceLabel}</em>}
             </div>
             <div className="booking-fields">
               <label>

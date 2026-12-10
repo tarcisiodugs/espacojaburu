@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidISODate } from '@/lib/booking';
+import { RENTAL_PLANS } from '@/lib/booking-pricing';
 
 export const OCCASIONS = [
   'Aniversário',
@@ -15,6 +16,7 @@ export const bookingRequestSchema = z.object({
     .min(1, 'Escolha pelo menos uma data.')
     .max(31, 'Escolha no máximo 31 dias por pedido.')
     .transform((dates) => [...new Set(dates)].sort()),
+  rentalPlan: z.enum(RENTAL_PLANS, 'Escolha o tipo de locação.'),
   customerName: z.string().trim().min(2, 'Informe seu nome.').max(100, 'Use no máximo 100 caracteres.'),
   phone: z
     .string()
@@ -23,6 +25,9 @@ export const bookingRequestSchema = z.object({
   occasion: z.enum(OCCASIONS, 'Escolha o tipo de ocasião.'),
   guestCount: z.number().int().min(1, 'Informe pelo menos uma pessoa.').max(1000, 'Confira a quantidade informada.').optional(),
   notes: z.string().trim().max(1000, 'Use no máximo 1.000 caracteres.').optional(),
-});
+}).refine(
+  (v) => v.rentalPlan !== 'weekend' || v.eventDates.length % 3 === 0,
+  'O final de semana completo vai de sexta a domingo.',
+);
 
 export type BookingRequestInput = z.infer<typeof bookingRequestSchema>;

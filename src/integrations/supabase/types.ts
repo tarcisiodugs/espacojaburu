@@ -24,6 +24,7 @@ export type Database = {
           notes: string | null
           occasion: string
           phone: string
+          rental_plan: string
           status: string
           updated_at: string
         }
@@ -37,6 +38,7 @@ export type Database = {
           notes?: string | null
           occasion: string
           phone: string
+          rental_plan?: string
           status?: string
           updated_at?: string
         }
@@ -49,6 +51,7 @@ export type Database = {
           notes?: string | null
           occasion?: string
           phone?: string
+          rental_plan?: string
           status?: string
           updated_at?: string
         }

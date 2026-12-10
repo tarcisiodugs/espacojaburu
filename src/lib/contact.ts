@@ -9,6 +9,8 @@ export function buildBookingNotifyUrl(details: {
   customerName: string;
   phone: string;
   occasion: string;
+  planLabel?: string | undefined;
+  priceLabel?: string | undefined;
   guestCount?: number | undefined;
   notes?: string | undefined;
 }): string {
@@ -19,6 +21,8 @@ export function buildBookingNotifyUrl(details: {
     `Ocasião: ${details.occasion}`,
     `${details.dates.length > 1 ? 'Datas' : 'Data'}: ${details.dates.map((d) => d.split('-').reverse().join('/')).join(', ')}`,
   ];
+  if (details.planLabel) lines.push(`Locação: ${details.planLabel}`);
+  if (details.priceLabel) lines.push(`Valor estimado: ${details.priceLabel}`);
   if (details.guestCount) lines.push(`Pessoas: ${details.guestCount}`);
   if (details.notes) lines.push(`Observações: ${details.notes}`);
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;

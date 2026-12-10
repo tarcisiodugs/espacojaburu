@@ -1,0 +1,1 @@
+ALTER TABLE public.booking_requests ADD COLUMN rental_plan text NOT NULL DEFAULT '24h' CHECK (rental_plan IN ('12h','24h','weekend'));

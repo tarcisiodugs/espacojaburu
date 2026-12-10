@@ -75,6 +75,7 @@ export const submitBookingRequest = createServerFn({ method: 'POST' })
       customer_name: data.customerName,
       phone: data.phone,
       occasion: data.occasion,
+      rental_plan: data.rentalPlan,
       guest_count: data.guestCount ?? null,
       notes: data.notes || null,
       status: 'pending' as const,

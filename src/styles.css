@@ -253,3 +253,16 @@
  .moments-grid { grid-template-columns:1fr 1fr; gap:28px 17px; } .moment-image { height:165px; } .moment h3 { font-size:15px; line-height:1.5; margin-top:15px; } .moment p { font-size:12px; } .benefits { grid-template-columns:1fr; gap:27px; margin-top:30px; } .benefit p { max-width:290px; margin-inline:auto; } .location-grid { grid-template-columns:1fr; gap:30px; } .map-placeholder { min-height:250px; } .cta-section { padding:60px 20px; } .cta-section h2 { font-size:28px; } .footer-top { align-items:flex-start; flex-direction:column; } .footer-links { flex-wrap:wrap; gap:18px; } .footer-bottom { flex-direction:column; gap:13px; padding-right:55px; } .whatsapp-float { right:18px; bottom:20px; width:54px; height:54px; } .instagram-float { right:18px; bottom:86px; width:54px; height:54px; } .instagram-float svg { width:25px; height:25px; }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*:before,*:after { animation:none!important; transition:none!important; } .reveal { opacity:1; transform:none; } }
+
+.rental-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+.rental-plans legend { grid-column: 1 / -1; margin-bottom: 8px; color: var(--muted-foreground); font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.rental-plan { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: pointer; transition: border-color .2s, background .2s; }
+.rental-plan input { position: absolute; opacity: 0; pointer-events: none; }
+.rental-plan:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.rental-plan.is-active { border-color: var(--primary); background: var(--secondary); }
+.rental-plan-name { font-size: 12px; font-weight: 700; }
+.rental-plan-hours { color: var(--muted-foreground); font-size: 10px; }
+.rental-plan strong { margin-top: 3px; color: var(--primary); font-size: 15px; }
+.rental-plans-note { grid-column: 1 / -1; margin: 2px 0 0; color: var(--muted-foreground); font-size: 11px; }
+.selected-price { display: block; margin-top: 6px; color: var(--primary); font-size: 12px; font-style: normal; font-weight: 700; }
+@media (max-width: 700px) { .rental-plans { grid-template-columns: minmax(0, 1fr); } }

@@ -9,7 +9,7 @@ describe('Notificação e múltiplos dias', () => {
     expect(decodeURIComponent(url.split('text=')[1]!)).toContain('10/01/2027, 11/01/2027');
   });
   it('aceita vários dias em um pedido', () => {
-    const r = bookingRequestSchema.safeParse({ eventDates: ['2027-01-11', '2027-01-10'], customerName: 'Ana', phone: '11999999999', occasion: 'Aniversário' });
+    const r = bookingRequestSchema.safeParse({ rentalPlan: '24h', eventDates: ['2027-01-11', '2027-01-10'], customerName: 'Ana', phone: '11999999999', occasion: 'Aniversário' });
     expect(r.success && r.data.eventDates).toEqual(['2027-01-10', '2027-01-11']);
   });
 });
