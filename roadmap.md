@@ -11,3 +11,4 @@
 - [ ] Conferir o endereço público após a Vercel concluir a nova implantação.
 - [x] Enviar a notificação do pedido para +55 11 94725-5094, o número de contato do espaço.
 - [x] Adicionar botão flutuante do Instagram ao lado do botão do WhatsApp.
+- [x] Exibir e verificar slides com fotos reais do Google Maps no topo.
