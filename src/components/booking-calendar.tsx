@@ -29,8 +29,9 @@ import {
   RENTAL_PLAN_INFO,
   estimatePrice,
   formatBRL,
-  weekdayOf,
-  weekendDatesFromFriday,
+  CLEANING_FEE,
+  isPlanStartDate,
+  rentalDatesFromStart,
   type RentalPlan,
 } from '@/lib/booking-pricing';
 
@@ -53,34 +54,27 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
   if (!activeMonth) return null;
 
   const selectDate = (date: string) => {
-    if (plan === 'weekend') {
-      const group = weekendDatesFromFriday(date);
-      setSelectedDates((current) =>
-        current.includes(date)
-          ? current.filter((d) => !group.includes(d))
-          : [...current, ...group].sort(),
-      );
-    } else {
-      setSelectedDates((current) =>
-        current.includes(date) ? current.filter((d) => d !== date) : [...current, date].sort(),
-      );
-    }
+    const group = rentalDatesFromStart(plan, date);
+    setSelectedDates((current) =>
+      current.includes(date)
+        ? current.filter((d) => !group.includes(d))
+        : [...new Set([...current, ...group])].sort(),
+    );
     setSubmitted(null);
     setFormError('');
   };
 
   const changePlan = (next: RentalPlan) => {
     setPlan(next);
+    setSubmitted(null);
     setSelectedDates([]);
     setFormError('');
   };
 
   const estimate = estimatePrice(plan, selectedDates);
-  const priceLabel = selectedDates.length === 0
-    ? ''
-    : estimate.toArrange > 0
-      ? `${estimate.total ? `${formatBRL(estimate.total)} + ` : ''}${estimate.toArrange} dia(s) de semana a combinar`
-      : formatBRL(estimate.total);
+  const priceLabel = selectedDates.length
+    ? `${formatBRL(estimate.rental)} (locação) + ${formatBRL(estimate.cleaning)} (limpeza única) = ${formatBRL(estimate.total)}`
+    : '';
 
   const refreshAvailability = () => queryClient.invalidateQueries({ queryKey: ['booking-availability'] });
 
@@ -196,13 +190,11 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
             if (!day) return <span className="calendar-day-empty" key={`empty-${index}`} />;
             const bookable = isDateBookable(day.date, bookingWindow);
             const occupied = occupiedDates.has(day.date);
-            const weekendBlocked = plan === 'weekend' && (
-              weekdayOf(day.date) !== 5 ||
-              weekendDatesFromFriday(day.date).some((d) => !isDateBookable(d, bookingWindow) || occupiedDates.has(d))
-            );
-            const disabled = !bookable || occupied || availability.unavailable || (weekendBlocked && !selectedDates.includes(day.date));
+            const planBlocked = !isPlanStartDate(plan, day.date) ||
+              rentalDatesFromStart(plan, day.date).some((d) => !isDateBookable(d, bookingWindow) || occupiedDates.has(d));
+            const disabled = !bookable || occupied || availability.unavailable || planBlocked;
             const selected = selectedDates.includes(day.date);
-            const status = !bookable ? 'fora do período' : occupied ? 'indisponível' : 'disponível';
+            const status = !bookable ? 'fora do período' : occupied ? 'indisponível' : selected ? 'selecionado' : planBlocked ? 'não disponível para este pacote' : 'disponível';
             return (
               <button
                 type="button"
@@ -264,7 +256,7 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
               </div>
             </div>
             <fieldset className="rental-plans">
-              <legend>Tipo de locação</legend>
+              <legend>Tabela de valores · escolha seu pacote</legend>
               {RENTAL_PLANS.map((option) => {
                 const info = RENTAL_PLAN_INFO[option];
                 return (
@@ -272,14 +264,15 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
                     <input type="radio" name="rentalPlan" value={option} checked={plan === option} onChange={() => changePlan(option)} />
                     <span className="rental-plan-name">{info.label}</span>
                     <span className="rental-plan-hours">{info.hours}</span>
-                    <strong>{formatBRL(info.price)}</strong>
+                    <span className="rental-plan-hours">Até {info.maxGuests} pessoas</span>
+                     <strong>{formatBRL(info.price)}</strong>
+                     <span className="rental-plan-hours">+ {formatBRL(CLEANING_FEE)} de limpeza</span>
+                     <span className="rental-plan-hours">{info.note}</span>
                   </label>
                 );
               })}
               <p className="rental-plans-note">
-                {plan === 'weekend'
-                  ? 'Toque numa sexta-feira: sexta, sábado e domingo são reservados juntos.'
-                  : 'Valores para sexta, sábado e domingo. Dias de semana: valor a combinar.'}
+                {RENTAL_PLAN_INFO[plan].note}. Taxa única de limpeza de {formatBRL(CLEANING_FEE)}, cobrada à parte por pedido, independentemente do pacote e da quantidade de dias.
               </p>
             </fieldset>
             <div className={selectedDates.length ? 'selected-date is-filled' : 'selected-date'}>
@@ -307,7 +300,7 @@ export function BookingCalendar({ bookingWindow }: { bookingWindow: BookingWindo
                 <span>Quantidade aproximada de pessoas</span>
                 <span className="input-with-icon">
                   <Users size={17} />
-                  <input name="guestCount" type="number" inputMode="numeric" min={1} max={1000} placeholder="Ex.: 50" />
+                  <input name="guestCount" type="number" inputMode="numeric" min={1} max={RENTAL_PLAN_INFO[plan].maxGuests} placeholder={`Até ${RENTAL_PLAN_INFO[plan].maxGuests} pessoas`} />
                 </span>
               </label>
               <label className="booking-notes">

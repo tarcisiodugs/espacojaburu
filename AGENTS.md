@@ -36,3 +36,5 @@ use the editor.
 - Use global semantic tokens and shared Button variants for visual styling so the site stays consistent.
 - Keep hero photo navigation in a dedicated Embla slideshow with bundled venue images so touch navigation and external hosting remain supported.
 - Booking requests use public server functions with publishable-key clients; visitors get insert-only table access and availability through the safe RPC so customer data stays private.
+
+- Centralize package prices, capacities, date grouping and the per-request cleaning fee in booking-pricing.ts; share validation with the server schema to keep calendar estimates and requests consistent.

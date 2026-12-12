@@ -1,0 +1,2 @@
+ALTER TABLE public.booking_requests DROP CONSTRAINT booking_requests_rental_plan_check;
+ALTER TABLE public.booking_requests ADD CONSTRAINT booking_requests_rental_plan_check CHECK (rental_plan IN ('12h', '24h', 'weekend', 'weekday-12h', 'sat-sun'));

@@ -266,7 +266,7 @@
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*:before,*:after { animation:none!important; transition:none!important; } .reveal { opacity:1; transform:none; } }
 
-.rental-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+.rental-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
 .rental-plans legend { grid-column: 1 / -1; margin-bottom: 8px; color: var(--muted-foreground); font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
 .rental-plan { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: pointer; transition: border-color .2s, background .2s; }
 .rental-plan input { position: absolute; opacity: 0; pointer-events: none; }

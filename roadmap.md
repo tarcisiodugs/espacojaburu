@@ -12,3 +12,5 @@
 - [x] Enviar a notificação do pedido para +55 11 94725-5094, o número de contato do espaço.
 - [x] Adicionar botão flutuante do Instagram ao lado do botão do WhatsApp.
 - [x] Exibir e verificar slides com fotos reais do Google Maps no topo.
+
+- [x] Atualizar cinco pacotes, taxa única de limpeza, limites de pessoas e seleção de datas; verificar cálculos e calendário.

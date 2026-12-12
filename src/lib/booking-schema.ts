@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isValidISODate } from '@/lib/booking';
-import { RENTAL_PLANS } from '@/lib/booking-pricing';
+import { RENTAL_PLANS, RENTAL_PLAN_INFO, areRentalDatesValid } from '@/lib/booking-pricing';
 
 export const OCCASIONS = [
   'Aniversário',
@@ -25,9 +25,13 @@ export const bookingRequestSchema = z.object({
   occasion: z.enum(OCCASIONS, 'Escolha o tipo de ocasião.'),
   guestCount: z.number().int().min(1, 'Informe pelo menos uma pessoa.').max(1000, 'Confira a quantidade informada.').optional(),
   notes: z.string().trim().max(1000, 'Use no máximo 1.000 caracteres.').optional(),
-}).refine(
-  (v) => v.rentalPlan !== 'weekend' || v.eventDates.length % 3 === 0,
-  'O final de semana completo vai de sexta a domingo.',
-);
+}).superRefine((value, ctx) => {
+  if (!areRentalDatesValid(value.rentalPlan, value.eventDates)) {
+    ctx.addIssue({ code: 'custom', path: ['eventDates'], message: 'Escolha as datas válidas e completas para o pacote selecionado.' });
+  }
+  if (value.guestCount !== undefined && value.guestCount > RENTAL_PLAN_INFO[value.rentalPlan].maxGuests) {
+    ctx.addIssue({ code: 'custom', path: ['guestCount'], message: `Este pacote permite até ${RENTAL_PLAN_INFO[value.rentalPlan].maxGuests} pessoas.` });
+  }
+});
 
 export type BookingRequestInput = z.infer<typeof bookingRequestSchema>;
