@@ -14,3 +14,4 @@
 - [x] Exibir e verificar slides com fotos reais do Google Maps no topo.
 
 - [x] Atualizar cinco pacotes, taxa única de limpeza, limites de pessoas e seleção de datas; verificar cálculos e calendário.
+- [x] Adicionar Informações ao menu com tabela, estrutura e pagamentos; conferir no computador e no celular.

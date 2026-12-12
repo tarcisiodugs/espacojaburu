@@ -38,3 +38,4 @@ use the editor.
 - Booking requests use public server functions with publishable-key clients; visitors get insert-only table access and availability through the safe RPC so customer data stays private.
 
 - Centralize package prices, capacities, date grouping and the per-request cleaning fee in booking-pricing.ts; share validation with the server schema to keep calendar estimates and requests consistent.
+- Render the information section in venue-information.tsx using shared booking prices and capacities so the public table stays aligned with scheduling.
